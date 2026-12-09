@@ -2,6 +2,14 @@
 
 필드 추가는 버전을 올리지 않습니다(모르는 필드는 무시). **기존 앱을 깨뜨리는 변경만** 버전을 올립니다.
 
+## 승인한 AI 응대 답변 `ask.answers` · `prompt.answer` (DVG 1.4.18.490+)
+
+- 필드 추가(버전 불변 · 계약 §3-24). setup 에 `approvedAnswers: {count}`(회사에 승인한 답변이 있을 때만) ·
+  `ask.answers:true` 면 DVG 가 발신자 말에 맞는 답 하나를 `prompt.answer: {id, topic, text}` 로 줍니다. `text` 는 사람이 승인한 글 — 그대로 말하십시오.
+- 사람을 찾는 말 · 무음 · `expect` 물음에는 오지 않습니다. 이전 DVG 는 `answers` 를 무시합니다(오류 없음).
+- 포스 사용량 키 `answer` 가 더해졌습니다(§5).
+- [`tools/local_dvg.py`](tools/local_dvg.py): 발화 파일에 `answer` 를 적을 수 있고, 앱이 `answers:true` 없이 물었으면 위반으로 알립니다.
+
 ## 날짜·시각 `ask.expect:"date"` (DVG 1.4.16.445+)
 
 - 값 추가(버전 불변). `expect:"date"` 로 물으면 DVG 가 답을 날짜·시각으로 읽어 `prompt.date`(`date`·`time`·들은 칸·`ambiguities`·`confirm`)에 싣습니다(계약 §3-23).

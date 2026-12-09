@@ -57,6 +57,7 @@
 | 부서로 넘기기 | `setup.departments` → `transfer.department` — 계약 §3-18 |
 | 회사가 적어 둔 답(영업시간·위치·요금)과 링크 | `setup.faqs` 의 `answer` 를 그대로 · 링크는 `say.link`(채팅에서만 버튼) — 계약 §3-20 |
 | 회사 상호·전화·주소·주차·운영 시간 | `setup.company`(적은 칸만) · 그 값으로 만든 답은 `company.answers`(`faqs` 다음에 본다) — 계약 §3-21 |
+| 회사가 승인한 응대 답변(사람이 만든 글) | `ask.answers:true` → `prompt.answer.text` 를 **그대로** `say` · 같은 `id` 를 또 받으면 사람에게 — 계약 §3-24 |
 | 통화 상대에게 문자 | `sms` — 계약 §3-9 |
 | 한 사람에게 설치된 앱(부재중 비서 등) | `setup.install` — `transfer` 는 그 사람에게 · `fallback` 이면 연결을 약속하지 말고 용건을 받는다 · 문자는 그 사람 번호로(허용 안 되면 `sms_not_allowed`) · 그 사람의 채팅도 온다 — 계약 §3-22 |
 
