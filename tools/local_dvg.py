@@ -8,6 +8,8 @@ DVG 처럼 서명 헤더를 붙여 앱에 WebSocket 으로 연결하고, 발신�
 - 주소 풀이(`expect:"address"`)를 하지 않습니다 — 기본은 `address.status:"unavailable"`(«주소 풀이를 못 쓰는 설치»)입니다.
   DVG 가 줄 답을 **직접 적어** 시험할 수 있습니다(아래 «발화 파일»).
 - 생년월일(`expect:"birth"`)·전화번호(`expect:"phone"`)·날짜(`expect:"date"`) 풀이를 하지 않습니다(필요하면 역시 직접 적습니다).
+- 승인한 응대 답변(`ask.answers` · 계약 §3-24)을 찾지 않습니다 — 발화 항목에 `"answer": {"id": …, "text": …}` 를 적어 시험합니다
+  (setup 에 수를 싣으려면 `--setup '{"approvedAnswers":{"count":3}}'`).
 - 선택지는 **글자가 그대로 들어 있을 때만** 고릅니다(초성 추정 없음 — 초성 추정 결과도 직접 적을 수 있습니다).
 - 문자(`sms`)는 보내지 않고 `sent` 로만 답합니다.
 - 말투 점검은 간이판입니다(쉼표로 이은 나열만 봅니다). 정식 점검은 `simulate` 의 `toneWarning` 입니다.
@@ -90,7 +92,7 @@ OFF_DUTY_STAFF = {
 
 # 발화 파일 객체에 적을 수 있는 키 — 계약 §3-2 의 prompt 필드
 CHOICE_KEYS = {"choice", "choiceIndex", "choiceSource", "confirm", "choiceAmbiguous"}
-SCRIPT_KEYS = {"text", "address", "birth", "date", "image", "lowConfidence", "spokeDuringPlayback", "heardVoice"} | CHOICE_KEYS
+SCRIPT_KEYS = {"text", "address", "birth", "date", "image", "answer", "lowConfidence", "spokeDuringPlayback", "heardVoice"} | CHOICE_KEYS
 ADDRESS_STATUS = {"resolved", "ambiguous", "partial", "unknown", "unavailable"}
 
 
@@ -263,6 +265,10 @@ class Session:
             if "date" in scripted and expect != "date":
                 self.violate("이 발화에 날짜 답을 적어 두었는데 앱이 expect:\"date\" 없이 물었다")
                 scripted.pop("date")
+            if "answer" in scripted and (m.get("answers") is not True or expect):
+                # 계약 §3-24 — 진짜 DVG 는 answers:true 이고 expect 가 없는 물음에만 승인 답변을 싣는다
+                self.violate("이 발화에 승인 답변(answer)을 적어 두었는데 앱이 answers:true 없이(또는 expect 와 함께) 물었다")
+                scripted.pop("answer")
             if expect == "address" and "address" not in scripted:
                 p["address"] = {"status": "unavailable", "reason": "local_dvg"}  # 적어 두지 않았으면 «풀이를 못 쓰는 설치»
             p.update(scripted)
