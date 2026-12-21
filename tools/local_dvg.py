@@ -502,6 +502,8 @@ def main():
     ap.add_argument("--tier-policy", help="업무 등급 표 JSON 파일({\"tags\":[{\"id\",\"name\",\"actions\":[{\"id\",\"name\",\"grade\"}]}]} · 계약 §3-24) · 없으면 빈 표(모두 사람에게)")
     ap.add_argument("--approval", choices=["approved", "pending", "declined", "unavailable"], default="approved",
                     help="approve(계약 §3-25)에 손님이 어떻게 했는지 흉내 — 기본 approved(시험 통화처럼 곧바로 승인 · status simulated)")
+    ap.add_argument("--handback", metavar="메모",
+                    help="상담원이 AI 에게 되돌린 통화로 흉내(setup.handback · 계약 §3-27 · 빈 문자열이면 메모 없이)")
     ap.add_argument("--settings", help='설치별 설정 JSON(예: \'{"shopName":"꽃마을"}\')')
     a = ap.parse_args()
     secret = os.environ.get("DVG_SIGNING_SECRET") or os.environ.get("DVG_APP_SIGNING_SECRET")
@@ -524,6 +526,11 @@ def main():
         caller = ""  # 채팅에는 발신번호가 없다(계약 §3-17)
     if a.off_duty:
         extra["staff"] = OFF_DUTY_STAFF
+    if a.handback is not None:
+        hb = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        if a.handback.strip():
+            hb["note"] = a.handback.strip()[:500]
+        extra["handback"] = hb
     if a.install:
         extra["install"] = {"id": "si_local", "kind": "seat", "entry": a.install}
     if a.setup:

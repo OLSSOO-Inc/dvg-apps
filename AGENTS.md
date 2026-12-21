@@ -60,6 +60,7 @@
 | 통화 상대에게 문자 | `sms` — 계약 §3-9 |
 | 위험한 일(변경 · 취소 · 환불 · 결제)을 해도 되는지 | `check{tag, action, confidence}` → `checked.verdict.decision`(`allow`·`verify`·`human`) · 표에 없는 일은 `human` · 등급 표를 앱에 두지 않는다 — 계약 §3-24 |
 | 노랑 일 전에 손님 본인 확인을 통화 밖에서 받기 | `approve{tag, action, text}` → `approval{status}` → `check{…, approval:id}` · 못 보내면(`unavailable`) 일반 정보만 + 사람/다시 걸기 · 발신자 종류는 `callerKind` 로 알리기만 — 계약 §3-25 · §3-26 |
+| 상담원이 AI 에게 되돌린 통화 | `setup.handback{note?, at}` — 같은 `callId` 의 두 번째 세션. 처음부터 다시 묻지 말고 메모의 남은 일부터 · 손님이 원하면 언제나 다시 `transfer` — 계약 §3-27 |
 | 한 사람에게 설치된 앱(부재중 비서 등) | `setup.install` — `transfer` 는 그 사람에게 · `fallback` 이면 연결을 약속하지 말고 용건을 받는다 · 문자는 그 사람 번호로(허용 안 되면 `sms_not_allowed`) · 그 사람의 채팅도 온다 — 계약 §3-22 |
 
 행정구역 사전·주소 파서·음성인식 보정기를 앱 안에 만들지 마십시오. DVG 가 고치면 모든 앱이 함께 좋아지고, 앱이 따로 만들면 그 앱만 틀린 채 남습니다.
