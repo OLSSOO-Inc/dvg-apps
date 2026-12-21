@@ -2,6 +2,16 @@
 
 필드 추가는 버전을 올리지 않습니다(모르는 필드는 무시). **기존 앱을 깨뜨리는 변경만** 버전을 올립니다.
 
+## 통화 밖 승인 링크 `approve` → `approval` · 발신자 종류 `callerKind` (DVG 1.4.18.701+)
+
+- 메시지 · 필드 추가(버전 불변 · 계약 §3-25 · §3-26).
+- `approve{tag, action, text}` → 통화 상대 휴대폰에 «이 변경만» 승인 링크 → `approval{id, status}`. 손님이 승인하면 `check{…, approval:id}` 의
+  `verdict.approval` 이 `approved` 가 되고 그 일 하나가 `verified` 로 판정됩니다(다른 일은 `other_action`). 못 보내도 오류가 아닙니다(`unavailable`).
+- `checked.verdict.approval` 칸 · `reason` 에 `verified_needs_approval`(회사가 «본인 확인됨은 승인으로만» 을 켰을 때) 추가.
+- 어느 지시에나 `callerKind`(`human` · `ai_agent` · `unknown`) · `callerCue` — 표시 · 통계만(DVG 는 이 값으로 막거나 넘기지 않습니다).
+- 이전 DVG 는 `approve` 에 `error unknown_type` — `unavailable` 과 같이 처리하십시오. `callerKind` 는 무시됩니다.
+- [`tools/local_dvg.py`](tools/local_dvg.py) 가 `approve` 에 답합니다 — 기본은 곧바로 승인(`--approval` 로 `pending`·`declined`·`unavailable` 흉내).
+
 ## 업무 등급 묻기 `check` → `checked` (DVG 1.4.18.697+)
 
 - 메시지 추가(버전 불변 · 계약 §3-24). 앱이 일을 하기 전에 `check{tag, action, confidence}` 로 묻고, DVG 가 회사가 정한 등급 표로

@@ -175,7 +175,24 @@ class Session:
             return {"type": "error", "code": "too_many_checks", "message": "check 는 통화당 20번까지입니다"}
         conf = m.get("confidence") if m.get("confidence") in ("verified", "unverified", "suspect") else "unverified"
         key = lambda s: "".join(str(s or "").split()).lower()
+        # 🔐 통화 밖 승인(계약 §3-25) — 같은 tag·action 의 승인만 «본인 확인됨» 을 연다(«이 변경만»)
+        appr, downgraded = "", False
+        aid = m.get("approval")
+        if isinstance(aid, str) and aid:
+            rec = getattr(self, "approvals", {}).get(aid)
+            if not rec:
+                appr = "unknown"
+            elif (key(rec["tag"]), key(rec["action"])) != (key(tag), key(action)):
+                appr = "other_action"
+            else:
+                appr = rec["status"]
+                if appr == "approved":  # DVG 와 같다 — 승인이 앱의 확인 정도보다 앞선다(tierpolicy.EvaluateIn)
+                    conf = "verified"
+        if conf == "verified" and appr != "approved" and (getattr(self, "tier_policy", None) or {}).get("approvalOnly"):
+            conf, downgraded = "unverified", True
         v = {"tag": tag, "action": action, "known": False, "grade": "red", "confidence": conf}
+        if appr:
+            v["approval"] = appr
         for t in (getattr(self, "tier_policy", None) or {}).get("tags", []):
             if key(tag) not in (key(t.get("id")), key(t.get("name"))):
                 continue
@@ -187,12 +204,36 @@ class Session:
         v["decision"] = self.TIER_DECIDE[v["grade"]][conf]
         if v["decision"] != "allow":
             v["reason"] = ("not_in_policy" if not v["known"] else "red_task" if v["grade"] == "red"
-                           else "suspect" if conf == "suspect" else "needs_verification")
+                           else "suspect" if conf == "suspect"
+                           else "verified_needs_approval" if downgraded else "needs_verification")
         g = getattr(self, "call_grade", "")
         if not g or self.TIER_RANK[v["grade"]] > self.TIER_RANK[g]:
             self.call_grade = v["grade"]
         self.out("🚦 등급", f"{tag} › {action} ({conf}) → {v['grade']} · {v['decision']}")
         return {"type": "checked", "verdict": v, "callGrade": self.call_grade}
+
+    # 🔐 승인 링크(계약 §3-25) — 문자는 보내지 않는다. --approval 로 손님의 반응을 흉내 낸다.
+    def approve(self, m):
+        tag, action = (m.get("tag") or "").strip(), (m.get("action") or "").strip()
+        text = m.get("text") if isinstance(m.get("text"), str) else ""
+        if not tag or not action or not text.strip():
+            return {"type": "error", "code": "approve_needs_tag_action_text",
+                    "message": "approve 에는 tag · action · text 가 필요합니다"}
+        self.approvals = getattr(self, "approvals", {})
+        mode = getattr(self, "approval_mode", "approved")
+        if self.direction == "outbound":
+            return {"type": "approval", "status": "unavailable", "code": "not_configured"}
+        if mode == "unavailable":
+            self.out("🔐 승인 링크(보낼 수 없음)", text[:80])
+            return {"type": "approval", "status": "unavailable", "code": "sms_not_configured"}
+        if len(self.approvals) >= 3:
+            return {"type": "approval", "status": "limit"}
+        aid = f"{len(self.approvals) + 1:016x}"
+        self.approvals[aid] = {"tag": tag, "action": action, "status": mode}
+        self.out("🔐 승인 링크", f"{text[:80]} → 손님 반응 흉내: {mode}")
+        if mode == "approved":
+            return {"type": "approval", "id": aid, "status": "simulated"}  # DVG 시험 통화와 같다 — 곧바로 승인
+        return {"type": "approval", "id": aid, "status": "sent", "expiresInSeconds": 900}
 
     def next_turn(self, msg):
         self.turn += 1
@@ -214,6 +255,12 @@ class Session:
     def answer(self, m):
         """앱 지시 하나 → (DVG 가 보낼 메시지, 끝 결말 또는 None)."""
         kind = m.get("type")
+        ck = m.get("callerKind")
+        if ck is not None and ck != getattr(self, "caller_kind", None):
+            if ck not in ("human", "ai_agent", "unknown"):
+                self.out("  ℹ️", f"callerKind {ck!r} 은 모르는 값입니다 — DVG 는 unknown 으로 봅니다(계약 §3-26)")
+            self.caller_kind = ck
+            self.out("🪪 발신자 종류", f"{ck}" + (f" ({m.get('callerCue')})" if m.get("callerCue") else ""))
         if kind == "say":
             code = self.check_text(m, required=True)
             if code:
@@ -331,6 +378,8 @@ class Session:
             return {"type": "prepared", "accepted": 0}, None  # 시험 통화는 합성하지 않는다(계약 §3-13)
         if kind == "check":
             return self.check_tier(m), None
+        if kind == "approve":
+            return self.approve(m), None
         if kind == "transfer":
             if "to" in m or "number" in m:
                 self.violate("transfer 에 번호를 넣었다 — 번호는 지정할 수 없습니다(운영사가 정한 번호로만 갑니다)")
@@ -344,7 +393,7 @@ class Session:
 
 
 async def run(url, app_id, secret, utterances, direction, settings, expect=None, live=False, caller="01000000000",
-              setup_extra=None, seat_sms=False, tier_policy=None):
+              setup_extra=None, seat_sms=False, tier_policy=None, approval="approved"):
     call_id = f"{int(time.time())}.local"
     ts = str(int(time.time()))
     headers = {
@@ -354,6 +403,7 @@ async def run(url, app_id, secret, utterances, direction, settings, expect=None,
     s = Session(utterances, direction)
     s.chat = (setup_extra or {}).get("channel") == "chat"
     s.tier_policy = tier_policy
+    s.approval_mode = approval
     # 한 사람에게 설치된 앱의 통화 — 운영사가 그 사람에게 문자 발신을 허용했을 때만 보낸다(계약 §3-22 · 기본 흉내는 «허용 안 됨»)
     s.no_sms = "install" in (setup_extra or {}) and not seat_sms
     try:
@@ -450,6 +500,8 @@ def main():
                     help="--install 과 함께 — 운영사가 그 사람에게 문자 발신을 허용한 경우로 흉내(문자 sent · DVG 1.4.18.85+)")
     ap.add_argument("--setup", help='setup 에 덧붙일 JSON(계약 §3-2 필드 · 예: \'{"staff":{"onDuty":true}}\')')
     ap.add_argument("--tier-policy", help="업무 등급 표 JSON 파일({\"tags\":[{\"id\",\"name\",\"actions\":[{\"id\",\"name\",\"grade\"}]}]} · 계약 §3-24) · 없으면 빈 표(모두 사람에게)")
+    ap.add_argument("--approval", choices=["approved", "pending", "declined", "unavailable"], default="approved",
+                    help="approve(계약 §3-25)에 손님이 어떻게 했는지 흉내 — 기본 approved(시험 통화처럼 곧바로 승인 · status simulated)")
     ap.add_argument("--settings", help='설치별 설정 JSON(예: \'{"shopName":"꽃마을"}\')')
     a = ap.parse_args()
     secret = os.environ.get("DVG_SIGNING_SECRET") or os.environ.get("DVG_APP_SIGNING_SECRET")
@@ -482,7 +534,8 @@ def main():
     if a.live:
         print("⚠️ --live: 시험 통화 표시 없이 보냅니다 — 앱이 실제로 주문을 등록합니다. 앱이 개발용 업무 API 에 붙어 있는지 확인하십시오.\n", flush=True)
     sys.exit(asyncio.run(run(a.url, a.app_id, secret, utter, "outbound" if a.outbound else "inbound",
-                             settings, a.expect, a.live, caller, extra, seat_sms=a.seat_sms, tier_policy=tier_policy)))
+                             settings, a.expect, a.live, caller, extra, seat_sms=a.seat_sms, tier_policy=tier_policy,
+                             approval=a.approval)))
 
 
 if __name__ == "__main__":
