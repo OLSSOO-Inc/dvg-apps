@@ -89,8 +89,8 @@ static boolean verifyDvg(Function<String, String> header, String secret, long no
 
 ```
 DVG → 앱   setup
-앱  → DVG  say | ask | sms | transfer | hangup     ← DVG 메시지 하나당 지시 하나
-DVG → 앱   said | prompt | sms_result | error
+앱  → DVG  say | ask | sms | transfer | hangup | prepare | check     ← DVG 메시지 하나당 지시 하나
+DVG → 앱   said | prompt | sms_result | prepared | checked | error
 …
 DVG → 앱   end
 ```
@@ -105,7 +105,8 @@ DVG → 앱   end
 | `said` | — | `say` 재생이 끝났다 |
 | `prompt` | `text` · `silence` · `lowConfidence` · `spokeDuringPlayback` · `heardVoice`(DVG 1.4.16.261 이상 — 소리는 있었는데 말로 인식되지 않았다 · 무응답과 «말했는데 못 알아들음» 을 가른다) · (선택지를 줬으면) `choice` · `choiceIndex` · `choiceSource` · `confirm` · `choiceAmbiguous` · (`expect:"address"` 였으면) `address` · (`expect:"birth"` 였으면 · DVG 1.4.16.372 이상) `birth` · (`expect:"date"` 였으면 · DVG 1.4.16.445 이상 · §3-23) `date` · (채팅에서 방문자가 사진을 보냈으면 · DVG 1.4.16.428 이상) `image` · (긴 듣기를 **적용했으면**) `listenSeconds` · (일찍 닫기를 **적용했으면**) `endSilenceSeconds` | `ask` 뒤 발신자가 한 말. `silence:true` 면 아무 말도 없었다. 선택지 판정은 §3-4, 주소는 §3-5, 생년월일은 §3-16, 날짜는 §3-23 |
 | `sms_result` | `status` · `code`(선택) | `sms` 결과(DVG 1.4.16.307 이상 · §3-9). 🔴 **실패여도 오류가 아닙니다**(위반 횟수에 세지 않습니다) |
-| `error` | `code` · `message` | 지시가 잘못됐다 — `unknown_type` · `text_required` · `text_too_long` · `bad_choices` · `bad_expect` · `bad_listen_seconds` · `bad_end_silence_seconds` · `bad_keyterms`(§3-19) · `unknown_department`(§3-18). **3번 넘으면** 통화가 사람에게 간다 |
+| `checked` | `verdict` · `callGrade` | `check` 의 답(DVG 1.4.18.697 이상 · §3-24) — 이 일을 해도 되는지와 지금까지 통화의 등급 |
+| `error` | `code` · `message` | 지시가 잘못됐다 — `unknown_type` · `text_required` · `text_too_long` · `bad_choices` · `bad_expect` · `bad_listen_seconds` · `bad_end_silence_seconds` · `bad_keyterms`(§3-19) · `unknown_department`(§3-18) · `check_needs_tag_action` · `too_many_checks`(§3-24). **3번 넘으면** 통화가 사람에게 간다 |
 | `end` | `reason` | 세션 끝(§4 결말). 이 뒤로는 보내도 소용없습니다. DVG 는 `end` 뒤에 **WebSocket close(1000)** 로 연결을 닫습니다(DVG 1.4.16.275 이상). ⚠️ **`end` 없이 연결이 닫혀도 통화는 끝난 것입니다** — 앞에 프록시(Cloud Run 등)가 있으면 `end` 가 오기 전에 닫힐 수 있고, DVG 1.4.16.274 이하는 close 프레임 없이 끊습니다. 그때 결말은 **모른다**로 두십시오(예제 앱은 `reason:"closed"`) |
 
 ### 3-3. 앱 → DVG
@@ -118,6 +119,7 @@ DVG → 앱   end
 | `transfer` | `note`(선택 · 1,000자 이하 · DVG 1.4.16.334 이상 · §3-12) · `department`(선택 · DVG 1.4.16.429 이상 · §3-18) | **사람에게 연결**. 🔴 번호는 지정할 수 없습니다 — 그 주문 회사에 운영사가 정한 호전환 번호로 갑니다. `note` 는 상담원에게 전달할 메모(DVG 기록에 남는다) |
 | `hangup` | `text`(선택 · 마지막 인사) · `note`(선택 · DVG 1.4.16.336 이상 · §3-12) | 인사 후 통화 종료 |
 | `prepare` | `texts`(필수 · 1~8개 · 각 200자 이하 · DVG 1.4.16.339 이상 · §3-13) | 곧 말할 문장을 **미리 합성**해 둔다(말하지 않는다) → `prepared{accepted}` |
+| `check` | `tag`(필수) · `action`(필수) · `confidence`(선택 · `verified`·`unverified`·`suspect`) · DVG 1.4.18.697 이상 · §3-24 | 이 일을 **해도 되는지 묻는다**(말하지 않는다) → `checked{verdict, callGrade}` |
 | (어느 지시에나) | `unrecognized`(선택 · 문자열 배열 · DVG 1.4.16.319 이상 · §3-11) | 앱이 알아듣지 못한 대답 — 운영사가 볼 수 있는 학습 기록에 쌓인다(지시 실행에는 영향 없음) |
 
 ⭐ **모든 지시에 `slots`(선택 · DVG 1.4.16.307 이상)를 실을 수 있습니다** — §3-10. 운영사 화면에 «지금까지 모은 칸» 을 보여 주는 용도이고 동작은 바뀌지 않습니다.
@@ -764,6 +766,36 @@ setup 에 실어 줍니다. 근무 시간은 운영사가 회사마다 정합니
 - `listenSeconds` 와 함께 쓸 수 있습니다 · `choices`·`label` 과 함께 쓰면 `bad_expect` · `dateProfile` 을 `expect:"date"` 없이 쓰거나 모르는 값이면 `bad_expect`.
 - 생년월일·태어난 시각·성별까지 받아 원국이 필요하면 §3-16(`expect:"birth"`)을 쓰십시오.
 - ⚠️ 1.4.16.444 이하 DVG 는 `expect:"date"` 를 `bad_expect` 로 거절합니다 — 그때는 `expect`·`dateProfile` 을 빼고 같은 질문을 다시 보내고 답(`text`)을 직접 읽으십시오.
+
+### 3-24. 업무 등급 묻기(`check`) — DVG 1.4.18.697 이상
+
+회사는 운영사 화면에서 **업무 태그**(예: 「주문」)와 그 안의 **일**(예: 「주소 변경」 · 「환불」)마다 등급을 정해 둡니다 —
+🟢 `green`(AI 가 끝까지) · 🟡 `yellow`(확인하고 진행) · 🔴 `red`(사람에게). 앱은 그 일을 **하기 전에** DVG 에 묻고, 답대로 움직입니다.
+판정은 DVG 가 합니다 — 앱이 등급 표를 따로 들고 있거나 다시 계산하지 마십시오(회사가 표를 고치면 다음 통화부터 바뀝니다).
+
+```json
+← {"type":"check","tag":"order","action":"change","confidence":"unverified"}
+→ {"type":"checked","turn":7,
+   "verdict":{"tag":"order","tagName":"주문","action":"change","actionName":"주소 변경","known":true,
+              "grade":"yellow","confidence":"unverified","decision":"verify","reason":"needs_verification"},
+   "callGrade":"yellow"}
+```
+
+| 등급 \ `confidence` | `verified`(본인 확인됨) | `unverified`(모름 · 기본) | `suspect`(의심) |
+|---|---|---|---|
+| 🟢 `green` | `allow` | `allow` | `allow` |
+| 🟡 `yellow` | `allow` | `verify` | `human` |
+| 🔴 `red` | `human` | `human` | `human` |
+
+- `decision` — `allow`: 진행 · `verify`: 본인 확인(예: 주문 번호 · 생년월일)을 받은 뒤 `confidence:"verified"` 로 **다시 묻고** 진행 · `human`: `transfer` 로 사람에게.
+  🔴 **DVG 는 답만 합니다** — `human` 이어도 DVG 가 대신 넘기지 않습니다. 앱이 `transfer` 를 보내십시오(메모에 무엇을 하려 했는지).
+- 🔴 **표에 없는 일은 `red`**(`known:false` · `reason:"not_in_policy"`) — 회사가 아직 표를 만들지 않았으면 모든 일이 `human` 입니다. 통화를 끊지 말고 사람에게 넘기십시오.
+- `tag` · `action` 은 회사가 정한 **열쇠 또는 이름**으로 찾습니다(대소문자 · 띄어쓰기 무시). 앱 명세서에 회사와 맞춘 열쇠를 적어 두십시오.
+- `confidence` 를 빼거나 모르는 값이면 `unverified` 로 봅니다. `suspect` 는 앱이 판단한 «의심스러운 손님»(본인 확인 실패 · 말이 맞지 않음)입니다.
+- `reason` — `not_in_policy` · `red_task` · `needs_verification` · `suspect`(`allow` 면 없습니다).
+- `callGrade` 는 **이 통화에서 물은 일 중 가장 높은 등급**이고 내려가지 않습니다. 운영사 관제 화면의 통화 색이 됩니다(묻지 않은 통화는 회색).
+- `tag` · `action` 이 비면 `error check_needs_tag_action` · 한 통화 **20번** 넘게 물으면 `error too_many_checks`(둘 다 위반 횟수에 듭니다). 묻기도 지시 하나로 셉니다(§4 상한 60회).
+- 🔙 1.4.18.696 이하 DVG 는 `error unknown_type` 입니다 — 그 통화에서는 더 묻지 말고, 명세서가 정한 대로(대개 위험한 일은 `transfer`) 움직이십시오.
 
 ## 4. 결말과 상한
 

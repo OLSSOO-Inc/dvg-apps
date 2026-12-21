@@ -2,6 +2,14 @@
 
 필드 추가는 버전을 올리지 않습니다(모르는 필드는 무시). **기존 앱을 깨뜨리는 변경만** 버전을 올립니다.
 
+## 업무 등급 묻기 `check` → `checked` (DVG 1.4.18.697+)
+
+- 메시지 추가(버전 불변 · 계약 §3-24). 앱이 일을 하기 전에 `check{tag, action, confidence}` 로 묻고, DVG 가 회사가 정한 등급 표로
+  `checked{verdict{grade, decision, reason, …}, callGrade}` 를 답합니다 — `allow` 진행 · `verify` 본인 확인 뒤 다시 묻기 · `human` 사람에게(`transfer` 는 앱이 보냅니다).
+- 표에 없는 일은 `red` / `human` 입니다(`not_in_policy`). 통화의 등급(`callGrade`)은 가장 높은 등급이고 내려가지 않습니다.
+- 이전 DVG 는 `error unknown_type` — 그 통화에서는 더 묻지 마십시오.
+- [`tools/local_dvg.py`](tools/local_dvg.py) 가 `check` 에 답합니다 — 기본은 빈 표(모두 `human`) · `--tier-policy 파일` 로 회사 표를 흉내 냅니다.
+
 ## 날짜·시각 `ask.expect:"date"` (DVG 1.4.16.445+)
 
 - 값 추가(버전 불변). `expect:"date"` 로 물으면 DVG 가 답을 날짜·시각으로 읽어 `prompt.date`(`date`·`time`·들은 칸·`ambiguities`·`confirm`)에 싣습니다(계약 §3-23).
