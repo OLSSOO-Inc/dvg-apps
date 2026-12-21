@@ -16,7 +16,7 @@
 
 | # | 규칙 | 어기면 |
 |---|---|---|
-| 1 | DVG 메시지(`setup`·`said`·`prompt`·`sms_result`·`prepared`·`error`)를 받을 때마다 지시를 **정확히 하나** 보낸다 | 순서가 꼬여 통화가 끊긴다 |
+| 1 | DVG 메시지(`setup`·`said`·`prompt`·`sms_result`·`prepared`·`checked`·`approval`·`error`)를 받을 때마다 지시를 **정확히 하나** 보낸다 | 순서가 꼬여 통화가 끊긴다 |
 | 2 | **10초 안에** 보낸다 — 업무 API 가 느리면 먼저 `say`(「확인하겠습니다.」)로 시간을 번다 | `app_error` → 사람에게 |
 | 3 | WebSocket 업그레이드 **전에** 서명·타임스탬프(±300초)를 확인하고 틀리면 401 | 누구나 가짜 통화를 흘려 넣는다 |
 | 4 | 서명 비밀·앱 키·업무 API 키는 **환경변수에서만** 읽는다 · 코드·로그·저장소에 넣지 않는다 | 키 유출 |
@@ -58,6 +58,9 @@
 | 회사가 적어 둔 답(영업시간·위치·요금)과 링크 | `setup.faqs` 의 `answer` 를 그대로 · 링크는 `say.link`(채팅에서만 버튼) — 계약 §3-20 |
 | 회사 상호·전화·주소·주차·운영 시간 | `setup.company`(적은 칸만) · 그 값으로 만든 답은 `company.answers`(`faqs` 다음에 본다) — 계약 §3-21 |
 | 통화 상대에게 문자 | `sms` — 계약 §3-9 |
+| 위험한 일(변경 · 취소 · 환불 · 결제)을 해도 되는지 | `check{tag, action, confidence}` → `checked.verdict.decision`(`allow`·`verify`·`human`) · 표에 없는 일은 `human` · 등급 표를 앱에 두지 않는다 — 계약 §3-24 |
+| 노랑 일 전에 손님 본인 확인을 통화 밖에서 받기 | `approve{tag, action, text}` → `approval{status}` → `check{…, approval:id}` · 못 보내면(`unavailable`) 일반 정보만 + 사람/다시 걸기 · 발신자 종류는 `callerKind` 로 알리기만 — 계약 §3-25 · §3-26 |
+| 상담원이 AI 에게 되돌린 통화 | `setup.handback{note?, at}` — 같은 `callId` 의 두 번째 세션. 처음부터 다시 묻지 말고 메모의 남은 일부터 · 손님이 원하면 언제나 다시 `transfer` — 계약 §3-27 |
 | 한 사람에게 설치된 앱(부재중 비서 등) | `setup.install` — `transfer` 는 그 사람에게 · `fallback` 이면 연결을 약속하지 말고 용건을 받는다 · 문자는 그 사람 번호로(허용 안 되면 `sms_not_allowed`) · 그 사람의 채팅도 온다 — 계약 §3-22 |
 
 행정구역 사전·주소 파서·음성인식 보정기를 앱 안에 만들지 마십시오. DVG 가 고치면 모든 앱이 함께 좋아지고, 앱이 따로 만들면 그 앱만 틀린 채 남습니다.

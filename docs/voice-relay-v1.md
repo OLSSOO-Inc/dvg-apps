@@ -89,8 +89,8 @@ static boolean verifyDvg(Function<String, String> header, String secret, long no
 
 ```
 DVG → 앱   setup
-앱  → DVG  say | ask | sms | transfer | hangup     ← DVG 메시지 하나당 지시 하나
-DVG → 앱   said | prompt | sms_result | error
+앱  → DVG  say | ask | sms | transfer | hangup | prepare | check | approve     ← DVG 메시지 하나당 지시 하나
+DVG → 앱   said | prompt | sms_result | prepared | checked | approval | error
 …
 DVG → 앱   end
 ```
@@ -101,11 +101,13 @@ DVG → 앱   end
 
 | type | 필드 | 뜻 |
 |---|---|---|
-| `setup` | `version` · `callId` · `tenantId` · `orgId` · `appId` · `did` · `noticePlayed` · `direction` · `caller`(조건부) · `simulated`(조건부) · `settings`(조건부) · `ringing`(조건부 · DVG 1.4.16.340 이상 · §3-14) · `staff`(조건부 · DVG 1.4.16.362 이상 · §3-15) · `channel`(조건부 · DVG 1.4.16.412 이상 · §3-17) · `visitor`(조건부 · 채팅에서만 · DVG 1.4.16.423 이상 · §3-17) · `member`(조건부 · 채팅에서만 · DVG 1.4.16.426 이상 · §3-17) · `departments`(조건부 · DVG 1.4.16.429 이상 · §3-18) · `faqs`(조건부 · DVG 1.4.17.67 이상 · §3-20) · `company`(조건부 · DVG 1.4.17.72 이상 · §3-21) · `install`(조건부 · DVG 1.4.18.76 이상 · §3-22) | 통화 시작. `direction` 은 `"inbound"`(상대가 걸어왔다) 또는 `"outbound"`(DVG 가 걸었다 · DVG 1.4.16.292 이상) — **없으면 수신**(구버전 DVG). `caller` 는 **운영사가 설치에서 발신번호 제공을 켰을 때만** 있고, 발신 통화에서도 **상대 번호**입니다(키 자체가 없으면 «제공하지 않음»). 🔴 **`simulated:true` 는 전화 없는 시험**(DVG 1.4.16.259 이상) — 그때는 **실제 주문을 만들지 마십시오**(실통화에서는 키가 없습니다) |
+| `setup` | `version` · `callId` · `tenantId` · `orgId` · `appId` · `did` · `noticePlayed` · `direction` · `caller`(조건부) · `simulated`(조건부) · `settings`(조건부) · `ringing`(조건부 · DVG 1.4.16.340 이상 · §3-14) · `staff`(조건부 · DVG 1.4.16.362 이상 · §3-15) · `channel`(조건부 · DVG 1.4.16.412 이상 · §3-17) · `visitor`(조건부 · 채팅에서만 · DVG 1.4.16.423 이상 · §3-17) · `member`(조건부 · 채팅에서만 · DVG 1.4.16.426 이상 · §3-17) · `departments`(조건부 · DVG 1.4.16.429 이상 · §3-18) · `faqs`(조건부 · DVG 1.4.17.67 이상 · §3-20) · `company`(조건부 · DVG 1.4.17.72 이상 · §3-21) · `install`(조건부 · DVG 1.4.18.76 이상 · §3-22) · `handback`(조건부 · DVG 1.4.18.709 이상 · §3-27) | 통화 시작. `direction` 은 `"inbound"`(상대가 걸어왔다) 또는 `"outbound"`(DVG 가 걸었다 · DVG 1.4.16.292 이상) — **없으면 수신**(구버전 DVG). `caller` 는 **운영사가 설치에서 발신번호 제공을 켰을 때만** 있고, 발신 통화에서도 **상대 번호**입니다(키 자체가 없으면 «제공하지 않음»). 🔴 **`simulated:true` 는 전화 없는 시험**(DVG 1.4.16.259 이상) — 그때는 **실제 주문을 만들지 마십시오**(실통화에서는 키가 없습니다) |
 | `said` | — | `say` 재생이 끝났다 |
 | `prompt` | `text` · `silence` · `lowConfidence` · `spokeDuringPlayback` · `heardVoice`(DVG 1.4.16.261 이상 — 소리는 있었는데 말로 인식되지 않았다 · 무응답과 «말했는데 못 알아들음» 을 가른다) · (선택지를 줬으면) `choice` · `choiceIndex` · `choiceSource` · `confirm` · `choiceAmbiguous` · (`expect:"address"` 였으면) `address` · (`expect:"birth"` 였으면 · DVG 1.4.16.372 이상) `birth` · (`expect:"date"` 였으면 · DVG 1.4.16.445 이상 · §3-23) `date` · (채팅에서 방문자가 사진을 보냈으면 · DVG 1.4.16.428 이상) `image` · (긴 듣기를 **적용했으면**) `listenSeconds` · (일찍 닫기를 **적용했으면**) `endSilenceSeconds` | `ask` 뒤 발신자가 한 말. `silence:true` 면 아무 말도 없었다. 선택지 판정은 §3-4, 주소는 §3-5, 생년월일은 §3-16, 날짜는 §3-23 |
 | `sms_result` | `status` · `code`(선택) | `sms` 결과(DVG 1.4.16.307 이상 · §3-9). 🔴 **실패여도 오류가 아닙니다**(위반 횟수에 세지 않습니다) |
-| `error` | `code` · `message` | 지시가 잘못됐다 — `unknown_type` · `text_required` · `text_too_long` · `bad_choices` · `bad_expect` · `bad_listen_seconds` · `bad_end_silence_seconds` · `bad_keyterms`(§3-19) · `unknown_department`(§3-18). **3번 넘으면** 통화가 사람에게 간다 |
+| `checked` | `verdict` · `callGrade` | `check` 의 답(DVG 1.4.18.697 이상 · §3-24) — 이 일을 해도 되는지와 지금까지 통화의 등급 |
+| `approval` | `id`(보냈을 때) · `status` · `code`(선택) · `expiresInSeconds`(보냈을 때) | `approve` 의 답(DVG 1.4.18.708 이상 · §3-25). 🔴 **못 보내도 오류가 아닙니다**(위반 횟수에 세지 않습니다) |
+| `error` | `code` · `message` | 지시가 잘못됐다 — `unknown_type` · `text_required` · `text_too_long` · `bad_choices` · `bad_expect` · `bad_listen_seconds` · `bad_end_silence_seconds` · `bad_keyterms`(§3-19) · `unknown_department`(§3-18) · `check_needs_tag_action` · `too_many_checks`(§3-24) · `approve_needs_tag_action_text`(§3-25). **3번 넘으면** 통화가 사람에게 간다 |
 | `end` | `reason` | 세션 끝(§4 결말). 이 뒤로는 보내도 소용없습니다. DVG 는 `end` 뒤에 **WebSocket close(1000)** 로 연결을 닫습니다(DVG 1.4.16.275 이상). ⚠️ **`end` 없이 연결이 닫혀도 통화는 끝난 것입니다** — 앞에 프록시(Cloud Run 등)가 있으면 `end` 가 오기 전에 닫힐 수 있고, DVG 1.4.16.274 이하는 close 프레임 없이 끊습니다. 그때 결말은 **모른다**로 두십시오(예제 앱은 `reason:"closed"`) |
 
 ### 3-3. 앱 → DVG
@@ -118,6 +120,9 @@ DVG → 앱   end
 | `transfer` | `note`(선택 · 1,000자 이하 · DVG 1.4.16.334 이상 · §3-12) · `department`(선택 · DVG 1.4.16.429 이상 · §3-18) | **사람에게 연결**. 🔴 번호는 지정할 수 없습니다 — 그 주문 회사에 운영사가 정한 호전환 번호로 갑니다. `note` 는 상담원에게 전달할 메모(DVG 기록에 남는다) |
 | `hangup` | `text`(선택 · 마지막 인사) · `note`(선택 · DVG 1.4.16.336 이상 · §3-12) | 인사 후 통화 종료 |
 | `prepare` | `texts`(필수 · 1~8개 · 각 200자 이하 · DVG 1.4.16.339 이상 · §3-13) | 곧 말할 문장을 **미리 합성**해 둔다(말하지 않는다) → `prepared{accepted}` |
+| `check` | `tag`(필수) · `action`(필수) · `confidence`(선택 · `verified`·`unverified`·`suspect`) · `approval`(선택 · 승인 요청 id · DVG 1.4.18.708 이상 · §3-25) · DVG 1.4.18.697 이상 · §3-24 | 이 일을 **해도 되는지 묻는다**(말하지 않는다) → `checked{verdict, callGrade}` |
+| `approve` | `tag`(필수) · `action`(필수) · `text`(필수 · 손님이 볼 «무엇을 승인하나» 한 줄 · 80자에서 자른다) · DVG 1.4.18.708 이상 · §3-25 | 통화 상대 휴대폰으로 **«이 변경만» 승인 링크**를 보낸다(말하지 않는다) → `approval{id, status}`. 🔴 받는 사람은 지정할 수 없습니다 |
+| (어느 지시에나) | `callerKind`(선택 · `human`·`ai_agent`·`unknown`) · `callerCue`(선택) · DVG 1.4.18.708 이상 · §3-26 | 발신자 종류 — 운영사 화면에 표시만 한다(지시 실행에는 영향 없음) |
 | (어느 지시에나) | `unrecognized`(선택 · 문자열 배열 · DVG 1.4.16.319 이상 · §3-11) | 앱이 알아듣지 못한 대답 — 운영사가 볼 수 있는 학습 기록에 쌓인다(지시 실행에는 영향 없음) |
 
 ⭐ **모든 지시에 `slots`(선택 · DVG 1.4.16.307 이상)를 실을 수 있습니다** — §3-10. 운영사 화면에 «지금까지 모은 칸» 을 보여 주는 용도이고 동작은 바뀌지 않습니다.
@@ -764,6 +769,109 @@ setup 에 실어 줍니다. 근무 시간은 운영사가 회사마다 정합니
 - `listenSeconds` 와 함께 쓸 수 있습니다 · `choices`·`label` 과 함께 쓰면 `bad_expect` · `dateProfile` 을 `expect:"date"` 없이 쓰거나 모르는 값이면 `bad_expect`.
 - 생년월일·태어난 시각·성별까지 받아 원국이 필요하면 §3-16(`expect:"birth"`)을 쓰십시오.
 - ⚠️ 1.4.16.444 이하 DVG 는 `expect:"date"` 를 `bad_expect` 로 거절합니다 — 그때는 `expect`·`dateProfile` 을 빼고 같은 질문을 다시 보내고 답(`text`)을 직접 읽으십시오.
+
+### 3-24. 업무 등급 묻기(`check`) — DVG 1.4.18.697 이상
+
+회사는 운영사 화면에서 **업무 태그**(예: 「주문」)와 그 안의 **일**(예: 「주소 변경」 · 「환불」)마다 등급을 정해 둡니다 —
+🟢 `green`(AI 가 끝까지) · 🟡 `yellow`(확인하고 진행) · 🔴 `red`(사람에게). 앱은 그 일을 **하기 전에** DVG 에 묻고, 답대로 움직입니다.
+판정은 DVG 가 합니다 — 앱이 등급 표를 따로 들고 있거나 다시 계산하지 마십시오(회사가 표를 고치면 다음 통화부터 바뀝니다).
+
+```json
+← {"type":"check","tag":"order","action":"change","confidence":"unverified"}
+→ {"type":"checked","turn":7,
+   "verdict":{"tag":"order","tagName":"주문","action":"change","actionName":"주소 변경","known":true,
+              "grade":"yellow","confidence":"unverified","decision":"verify","reason":"needs_verification"},
+   "callGrade":"yellow"}
+```
+
+| 등급 \ `confidence` | `verified`(본인 확인됨) | `unverified`(모름 · 기본) | `suspect`(의심) |
+|---|---|---|---|
+| 🟢 `green` | `allow` | `allow` | `allow` |
+| 🟡 `yellow` | `allow` | `verify` | `human` |
+| 🔴 `red` | `human` | `human` | `human` |
+
+- `decision` — `allow`: 진행 · `verify`: 본인 확인(예: 주문 번호 · 생년월일)을 받은 뒤 `confidence:"verified"` 로 **다시 묻고** 진행 · `human`: `transfer` 로 사람에게.
+  🔴 **DVG 는 답만 합니다** — `human` 이어도 DVG 가 대신 넘기지 않습니다. 앱이 `transfer` 를 보내십시오(메모에 무엇을 하려 했는지).
+- 🔴 **표에 없는 일은 `red`**(`known:false` · `reason:"not_in_policy"`) — 회사가 아직 표를 만들지 않았으면 모든 일이 `human` 입니다. 통화를 끊지 말고 사람에게 넘기십시오.
+- `tag` · `action` 은 회사가 정한 **열쇠 또는 이름**으로 찾습니다(대소문자 · 띄어쓰기 무시). 앱 명세서에 회사와 맞춘 열쇠를 적어 두십시오.
+- `confidence` 를 빼거나 모르는 값이면 `unverified` 로 봅니다. `suspect` 는 앱이 판단한 «의심스러운 손님»(본인 확인 실패 · 말이 맞지 않음)입니다.
+- `reason` — `not_in_policy` · `red_task` · `needs_verification` · `suspect`(`allow` 면 없습니다).
+- `callGrade` 는 **이 통화에서 물은 일 중 가장 높은 등급**이고 내려가지 않습니다. 운영사 관제 화면의 통화 색이 됩니다(묻지 않은 통화는 회색).
+- `tag` · `action` 이 비면 `error check_needs_tag_action` · 한 통화 **20번** 넘게 물으면 `error too_many_checks`(둘 다 위반 횟수에 듭니다). 묻기도 지시 하나로 셉니다(§4 상한 60회).
+- 🔙 1.4.18.696 이하 DVG 는 `error unknown_type` 입니다 — 그 통화에서는 더 묻지 말고, 명세서가 정한 대로(대개 위험한 일은 `transfer`) 움직이십시오.
+- 🔐 `verdict.approval`(DVG 1.4.18.708 이상 · `check` 에 `approval` 을 실었을 때만) — §3-25. 회사가 «본인 확인됨은 통화 밖 승인으로만» 을 켰으면 앱이 `confidence:"verified"` 라고 해도 승인이 없으면 `unverified` 로 보고 `reason:"verified_needs_approval"` 을 붙입니다.
+
+### 3-25. 통화 밖 승인 링크(`approve`) — DVG 1.4.18.708 이상
+
+노랑 일(예약 변경 · 주문 취소 …)을 하기 전에 **통화 상대의 휴대폰**으로 «이 변경만» 승인하는 링크를 보냅니다. 손님이 링크에서 «승인» 을 누르면 **그 통화의 그 일 하나**가 «본인 확인됨» 이 됩니다.
+통화 안에서 «네» 라고 한 것과 발신번호가 같은 것은 본인 확인이 아닙니다 — 손님 대신 AI 비서가 걸어올 수도 있습니다.
+
+```json
+← {"type":"approve","tag":"order","action":"cancel","text":"12월 24일 꽃바구니 주문 취소"}
+→ {"type":"approval","turn":9,"id":"9f2c1a7b3e4d5f60","status":"sent","expiresInSeconds":900}
+   (손님 휴대폰: ① «[회사 이름] 12월 24일 꽃바구니 주문 취소 — 아래 링크에서 승인해 주세요» ② 링크)
+← {"type":"say","text":"휴대폰으로 보낸 링크에서 «승인» 을 눌러 주세요."}
+   …
+← {"type":"check","tag":"order","action":"cancel","approval":"9f2c1a7b3e4d5f60"}
+→ {"type":"checked","verdict":{…,"confidence":"verified","decision":"allow","approval":"approved"},"callGrade":"yellow"}
+```
+
+| `status` | 뜻 | 앱이 할 일 |
+|---|---|---|
+| `sent` | 문자 두 통을 보냈다(⚠️ 배달 확인은 아닙니다) | 손님에게 링크를 누르라고 말하고, 잠시 뒤 `check{approval}` 로 묻는다 |
+| `unavailable` | 보낼 수 없다 — `code`: `not_configured`(서버가 끔) · `no_public_url` · `sms_not_configured` · `caller_not_mobile` · `link_too_long` · `tenant_sms_rate` · `send_failed` · `empty_text` | 일반 정보만 주고, 일은 사람에게(`transfer`) 또는 다시 걸기로 |
+| `limit` | 한 통화 3번까지 | 위와 같다 |
+| `simulated` | 전화 없는 시험(`setup.simulated:true`) — 보내지 않고 **곧바로 승인된 것으로** 둔다 | 승인 뒤 흐름까지 시험한다 |
+
+`check` 의 `verdict.approval`:
+
+| 값 | 뜻 |
+|---|---|
+| `pending` | 아직 누르지 않았다 — 판정은 승인 전 그대로(대개 `verify`) |
+| `approved` | 승인됐다 — `confidence` 가 `verified` 가 된다 |
+| `declined` | 손님이 거절했다 — 그 일을 하지 마십시오 |
+| `expired` | 기한(기본 15분)이 지났다 |
+| `unknown` | 이 통화의 승인이 아니거나 DVG 가 다시 시작해 사라졌다 — 승인 못 받은 것으로 |
+| `other_action` | 승인됐지만 **다른 일**의 승인이다 — «이 변경만» 이라 열지 않는다 |
+
+- 🔴 받는 번호는 앱이 정할 수 없습니다 — 그 통화의 상대(`sms` 와 같은 받는 사람)뿐입니다. DVG 가 건 통화(`direction:"outbound"`)는 `unavailable` 입니다.
+- 🔴 **승인돼도 빨강(`red`)은 사람입니다** — 승인은 노랑의 «확인하고 진행» 을 «진행» 으로 바꿀 뿐입니다.
+- `text` 는 손님 휴대폰에 그대로 보입니다 — 무엇을 바꾸는지 **한 줄로** 적고, 주민번호 · 카드번호 같은 값은 넣지 마십시오.
+- 링크를 여는 것만으로는 아무것도 정해지지 않습니다(손님이 단추를 눌러야 합니다) · 한 번 정하면 바꿀 수 없습니다.
+- 🔙 1.4.18.707 이하 DVG 는 `error unknown_type` 입니다 — `unavailable` 과 같이 처리하십시오.
+
+### 3-26. 발신자 종류(`callerKind`) — DVG 1.4.18.708 이상
+
+손님 대신 **AI 비서**가 걸어오는 전화가 있습니다. 앱이 그렇게 판단했으면 **어느 지시에나** 실어 알리십시오. 마지막에 보낸 값이 그 통화의 값입니다.
+
+```json
+← {"type":"ask","text":"주문하실 분 성함을 알려 주세요.","callerKind":"ai_agent","callerCue":"self_declared"}
+```
+
+- `callerKind` — `human`(사람) · `ai_agent`(AI 비서) · `unknown`(모름 · 기본). 모르는 값은 `unknown` 으로 봅니다.
+- `callerCue`(선택) — 무엇으로 판단했나: `self_declared`(스스로 밝힘) · `asked`(물어서 들음) · `voice_cue`(말투 단서) · `allowlist`(등록된 대리 서비스) · `other`.
+- 🔴 **DVG 는 표시 · 통계에만 씁니다** — 이 값으로 통화를 막거나 넘기지 않습니다. 앱도 AI 비서라는 이유만으로 거절하지 마십시오(합성 음성 · 대신 거는 가족 · 중계 서비스일 수 있습니다). 손님이 «사람과 통화하고 싶다» 고 하면 언제나 `transfer` 하십시오.
+- 응답이 없는 칸입니다(지시는 평소대로 실행됩니다). 구버전 DVG 는 모르는 필드라 무시합니다.
+
+### 3-27. 상담원이 되돌린 통화(`setup.handback`) — DVG 1.4.18.709 이상
+
+앱이 `transfer` 로 사람에게 넘긴 통화를, **상담원이 받은 뒤** 운영사 관제에서 «AI 에게 되돌리기» 할 수 있습니다(운영사가 켰을 때만).
+그러면 같은 통화가 **같은 `callId` 로 다시** 앱에 연결되고, `setup` 에 `handback` 이 실립니다.
+
+```json
+→ {"type":"setup","callId":"1734567890.123", …, "noticePlayed":true,
+   "handback":{"note":"본인 확인 끝. 배송지만 받으면 됨","at":"2026-12-21T03:04:05Z"}}
+```
+
+| 필드 | 뜻 |
+|---|---|
+| `note` | 상담원이 적은 메모(선택 · 500자 이하 · 없으면 키 없음) — 손님 정보가 들 수 있으니 기록 · 로그에 원문을 남기지 마십시오 |
+| `at` | 되돌린 시각(UTC · RFC 3339) |
+
+- ⭐ **처음부터 다시 묻지 마십시오.** 같은 `callId` 의 첫 세션에서 모은 값이 있으면 이어서 쓰고, 메모가 말하는 남은 일부터 하십시오(예: «상담원과 확인을 마쳤습니다. 배송지를 알려 주세요.»).
+- 🔴 손님이 «사람과 통화하겠다» 고 하면 **언제나 다시 `transfer`** 하십시오 — 되돌려졌다는 것이 사람 연결을 거절할 이유가 되지 않습니다.
+- DVG 는 AI 고지를 **다시** 말합니다(`noticePlayed`) — 사람과 통화하다 AI 로 바뀐 것을 손님이 알아야 합니다.
+- 키가 없으면 첫 응대입니다. 구버전 DVG 는 이 키를 보내지 않습니다(되돌리기 자체가 없습니다).
 
 ## 4. 결말과 상한
 

@@ -2,6 +2,30 @@
 
 필드 추가는 버전을 올리지 않습니다(모르는 필드는 무시). **기존 앱을 깨뜨리는 변경만** 버전을 올립니다.
 
+## 상담원이 되돌린 통화 `setup.handback` (DVG 1.4.18.709+)
+
+- 필드 추가(버전 불변 · 계약 §3-27). 운영사 관제에서 «AI 에게 되돌리기» 를 누르면 같은 `callId` 로 새 세션이 열리고 `setup.handback{note?, at}` 이 실립니다.
+- 앱은 처음부터 다시 묻지 말고 메모를 이어서 씁니다 · 손님이 원하면 언제나 다시 `transfer`.
+- [`tools/local_dvg.py`](tools/local_dvg.py) `--handback "메모"` 로 흉내.
+
+## 통화 밖 승인 링크 `approve` → `approval` · 발신자 종류 `callerKind` (DVG 1.4.18.708+)
+
+- 메시지 · 필드 추가(버전 불변 · 계약 §3-25 · §3-26).
+- `approve{tag, action, text}` → 통화 상대 휴대폰에 «이 변경만» 승인 링크 → `approval{id, status}`. 손님이 승인하면 `check{…, approval:id}` 의
+  `verdict.approval` 이 `approved` 가 되고 그 일 하나가 `verified` 로 판정됩니다(다른 일은 `other_action`). 못 보내도 오류가 아닙니다(`unavailable`).
+- `checked.verdict.approval` 칸 · `reason` 에 `verified_needs_approval`(회사가 «본인 확인됨은 승인으로만» 을 켰을 때) 추가.
+- 어느 지시에나 `callerKind`(`human` · `ai_agent` · `unknown`) · `callerCue` — 표시 · 통계만(DVG 는 이 값으로 막거나 넘기지 않습니다).
+- 이전 DVG 는 `approve` 에 `error unknown_type` — `unavailable` 과 같이 처리하십시오. `callerKind` 는 무시됩니다.
+- [`tools/local_dvg.py`](tools/local_dvg.py) 가 `approve` 에 답합니다 — 기본은 곧바로 승인(`--approval` 로 `pending`·`declined`·`unavailable` 흉내).
+
+## 업무 등급 묻기 `check` → `checked` (DVG 1.4.18.697+)
+
+- 메시지 추가(버전 불변 · 계약 §3-24). 앱이 일을 하기 전에 `check{tag, action, confidence}` 로 묻고, DVG 가 회사가 정한 등급 표로
+  `checked{verdict{grade, decision, reason, …}, callGrade}` 를 답합니다 — `allow` 진행 · `verify` 본인 확인 뒤 다시 묻기 · `human` 사람에게(`transfer` 는 앱이 보냅니다).
+- 표에 없는 일은 `red` / `human` 입니다(`not_in_policy`). 통화의 등급(`callGrade`)은 가장 높은 등급이고 내려가지 않습니다.
+- 이전 DVG 는 `error unknown_type` — 그 통화에서는 더 묻지 마십시오.
+- [`tools/local_dvg.py`](tools/local_dvg.py) 가 `check` 에 답합니다 — 기본은 빈 표(모두 `human`) · `--tier-policy 파일` 로 회사 표를 흉내 냅니다.
+
 ## 날짜·시각 `ask.expect:"date"` (DVG 1.4.16.445+)
 
 - 값 추가(버전 불변). `expect:"date"` 로 물으면 DVG 가 답을 날짜·시각으로 읽어 `prompt.date`(`date`·`time`·들은 칸·`ambiguities`·`confirm`)에 싣습니다(계약 §3-23).
