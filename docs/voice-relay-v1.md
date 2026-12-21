@@ -101,12 +101,12 @@ DVG → 앱   end
 
 | type | 필드 | 뜻 |
 |---|---|---|
-| `setup` | `version` · `callId` · `tenantId` · `orgId` · `appId` · `did` · `noticePlayed` · `direction` · `caller`(조건부) · `simulated`(조건부) · `settings`(조건부) · `ringing`(조건부 · DVG 1.4.16.340 이상 · §3-14) · `staff`(조건부 · DVG 1.4.16.362 이상 · §3-15) · `channel`(조건부 · DVG 1.4.16.412 이상 · §3-17) · `visitor`(조건부 · 채팅에서만 · DVG 1.4.16.423 이상 · §3-17) · `member`(조건부 · 채팅에서만 · DVG 1.4.16.426 이상 · §3-17) · `departments`(조건부 · DVG 1.4.16.429 이상 · §3-18) · `faqs`(조건부 · DVG 1.4.17.67 이상 · §3-20) · `company`(조건부 · DVG 1.4.17.72 이상 · §3-21) · `install`(조건부 · DVG 1.4.18.76 이상 · §3-22) · `handback`(조건부 · DVG 1.4.18.703 이상 · §3-27) | 통화 시작. `direction` 은 `"inbound"`(상대가 걸어왔다) 또는 `"outbound"`(DVG 가 걸었다 · DVG 1.4.16.292 이상) — **없으면 수신**(구버전 DVG). `caller` 는 **운영사가 설치에서 발신번호 제공을 켰을 때만** 있고, 발신 통화에서도 **상대 번호**입니다(키 자체가 없으면 «제공하지 않음»). 🔴 **`simulated:true` 는 전화 없는 시험**(DVG 1.4.16.259 이상) — 그때는 **실제 주문을 만들지 마십시오**(실통화에서는 키가 없습니다) |
+| `setup` | `version` · `callId` · `tenantId` · `orgId` · `appId` · `did` · `noticePlayed` · `direction` · `caller`(조건부) · `simulated`(조건부) · `settings`(조건부) · `ringing`(조건부 · DVG 1.4.16.340 이상 · §3-14) · `staff`(조건부 · DVG 1.4.16.362 이상 · §3-15) · `channel`(조건부 · DVG 1.4.16.412 이상 · §3-17) · `visitor`(조건부 · 채팅에서만 · DVG 1.4.16.423 이상 · §3-17) · `member`(조건부 · 채팅에서만 · DVG 1.4.16.426 이상 · §3-17) · `departments`(조건부 · DVG 1.4.16.429 이상 · §3-18) · `faqs`(조건부 · DVG 1.4.17.67 이상 · §3-20) · `company`(조건부 · DVG 1.4.17.72 이상 · §3-21) · `install`(조건부 · DVG 1.4.18.76 이상 · §3-22) · `handback`(조건부 · DVG 1.4.18.708 이상 · §3-27) | 통화 시작. `direction` 은 `"inbound"`(상대가 걸어왔다) 또는 `"outbound"`(DVG 가 걸었다 · DVG 1.4.16.292 이상) — **없으면 수신**(구버전 DVG). `caller` 는 **운영사가 설치에서 발신번호 제공을 켰을 때만** 있고, 발신 통화에서도 **상대 번호**입니다(키 자체가 없으면 «제공하지 않음»). 🔴 **`simulated:true` 는 전화 없는 시험**(DVG 1.4.16.259 이상) — 그때는 **실제 주문을 만들지 마십시오**(실통화에서는 키가 없습니다) |
 | `said` | — | `say` 재생이 끝났다 |
 | `prompt` | `text` · `silence` · `lowConfidence` · `spokeDuringPlayback` · `heardVoice`(DVG 1.4.16.261 이상 — 소리는 있었는데 말로 인식되지 않았다 · 무응답과 «말했는데 못 알아들음» 을 가른다) · (선택지를 줬으면) `choice` · `choiceIndex` · `choiceSource` · `confirm` · `choiceAmbiguous` · (`expect:"address"` 였으면) `address` · (`expect:"birth"` 였으면 · DVG 1.4.16.372 이상) `birth` · (`expect:"date"` 였으면 · DVG 1.4.16.445 이상 · §3-23) `date` · (채팅에서 방문자가 사진을 보냈으면 · DVG 1.4.16.428 이상) `image` · (긴 듣기를 **적용했으면**) `listenSeconds` · (일찍 닫기를 **적용했으면**) `endSilenceSeconds` | `ask` 뒤 발신자가 한 말. `silence:true` 면 아무 말도 없었다. 선택지 판정은 §3-4, 주소는 §3-5, 생년월일은 §3-16, 날짜는 §3-23 |
 | `sms_result` | `status` · `code`(선택) | `sms` 결과(DVG 1.4.16.307 이상 · §3-9). 🔴 **실패여도 오류가 아닙니다**(위반 횟수에 세지 않습니다) |
 | `checked` | `verdict` · `callGrade` | `check` 의 답(DVG 1.4.18.697 이상 · §3-24) — 이 일을 해도 되는지와 지금까지 통화의 등급 |
-| `approval` | `id`(보냈을 때) · `status` · `code`(선택) · `expiresInSeconds`(보냈을 때) | `approve` 의 답(DVG 1.4.18.702 이상 · §3-25). 🔴 **못 보내도 오류가 아닙니다**(위반 횟수에 세지 않습니다) |
+| `approval` | `id`(보냈을 때) · `status` · `code`(선택) · `expiresInSeconds`(보냈을 때) | `approve` 의 답(DVG 1.4.18.707 이상 · §3-25). 🔴 **못 보내도 오류가 아닙니다**(위반 횟수에 세지 않습니다) |
 | `error` | `code` · `message` | 지시가 잘못됐다 — `unknown_type` · `text_required` · `text_too_long` · `bad_choices` · `bad_expect` · `bad_listen_seconds` · `bad_end_silence_seconds` · `bad_keyterms`(§3-19) · `unknown_department`(§3-18) · `check_needs_tag_action` · `too_many_checks`(§3-24) · `approve_needs_tag_action_text`(§3-25). **3번 넘으면** 통화가 사람에게 간다 |
 | `end` | `reason` | 세션 끝(§4 결말). 이 뒤로는 보내도 소용없습니다. DVG 는 `end` 뒤에 **WebSocket close(1000)** 로 연결을 닫습니다(DVG 1.4.16.275 이상). ⚠️ **`end` 없이 연결이 닫혀도 통화는 끝난 것입니다** — 앞에 프록시(Cloud Run 등)가 있으면 `end` 가 오기 전에 닫힐 수 있고, DVG 1.4.16.274 이하는 close 프레임 없이 끊습니다. 그때 결말은 **모른다**로 두십시오(예제 앱은 `reason:"closed"`) |
 
@@ -120,9 +120,9 @@ DVG → 앱   end
 | `transfer` | `note`(선택 · 1,000자 이하 · DVG 1.4.16.334 이상 · §3-12) · `department`(선택 · DVG 1.4.16.429 이상 · §3-18) | **사람에게 연결**. 🔴 번호는 지정할 수 없습니다 — 그 주문 회사에 운영사가 정한 호전환 번호로 갑니다. `note` 는 상담원에게 전달할 메모(DVG 기록에 남는다) |
 | `hangup` | `text`(선택 · 마지막 인사) · `note`(선택 · DVG 1.4.16.336 이상 · §3-12) | 인사 후 통화 종료 |
 | `prepare` | `texts`(필수 · 1~8개 · 각 200자 이하 · DVG 1.4.16.339 이상 · §3-13) | 곧 말할 문장을 **미리 합성**해 둔다(말하지 않는다) → `prepared{accepted}` |
-| `check` | `tag`(필수) · `action`(필수) · `confidence`(선택 · `verified`·`unverified`·`suspect`) · `approval`(선택 · 승인 요청 id · DVG 1.4.18.702 이상 · §3-25) · DVG 1.4.18.697 이상 · §3-24 | 이 일을 **해도 되는지 묻는다**(말하지 않는다) → `checked{verdict, callGrade}` |
-| `approve` | `tag`(필수) · `action`(필수) · `text`(필수 · 손님이 볼 «무엇을 승인하나» 한 줄 · 80자에서 자른다) · DVG 1.4.18.702 이상 · §3-25 | 통화 상대 휴대폰으로 **«이 변경만» 승인 링크**를 보낸다(말하지 않는다) → `approval{id, status}`. 🔴 받는 사람은 지정할 수 없습니다 |
-| (어느 지시에나) | `callerKind`(선택 · `human`·`ai_agent`·`unknown`) · `callerCue`(선택) · DVG 1.4.18.702 이상 · §3-26 | 발신자 종류 — 운영사 화면에 표시만 한다(지시 실행에는 영향 없음) |
+| `check` | `tag`(필수) · `action`(필수) · `confidence`(선택 · `verified`·`unverified`·`suspect`) · `approval`(선택 · 승인 요청 id · DVG 1.4.18.707 이상 · §3-25) · DVG 1.4.18.697 이상 · §3-24 | 이 일을 **해도 되는지 묻는다**(말하지 않는다) → `checked{verdict, callGrade}` |
+| `approve` | `tag`(필수) · `action`(필수) · `text`(필수 · 손님이 볼 «무엇을 승인하나» 한 줄 · 80자에서 자른다) · DVG 1.4.18.707 이상 · §3-25 | 통화 상대 휴대폰으로 **«이 변경만» 승인 링크**를 보낸다(말하지 않는다) → `approval{id, status}`. 🔴 받는 사람은 지정할 수 없습니다 |
+| (어느 지시에나) | `callerKind`(선택 · `human`·`ai_agent`·`unknown`) · `callerCue`(선택) · DVG 1.4.18.707 이상 · §3-26 | 발신자 종류 — 운영사 화면에 표시만 한다(지시 실행에는 영향 없음) |
 | (어느 지시에나) | `unrecognized`(선택 · 문자열 배열 · DVG 1.4.16.319 이상 · §3-11) | 앱이 알아듣지 못한 대답 — 운영사가 볼 수 있는 학습 기록에 쌓인다(지시 실행에는 영향 없음) |
 
 ⭐ **모든 지시에 `slots`(선택 · DVG 1.4.16.307 이상)를 실을 수 있습니다** — §3-10. 운영사 화면에 «지금까지 모은 칸» 을 보여 주는 용도이고 동작은 바뀌지 않습니다.
@@ -799,9 +799,9 @@ setup 에 실어 줍니다. 근무 시간은 운영사가 회사마다 정합니
 - `callGrade` 는 **이 통화에서 물은 일 중 가장 높은 등급**이고 내려가지 않습니다. 운영사 관제 화면의 통화 색이 됩니다(묻지 않은 통화는 회색).
 - `tag` · `action` 이 비면 `error check_needs_tag_action` · 한 통화 **20번** 넘게 물으면 `error too_many_checks`(둘 다 위반 횟수에 듭니다). 묻기도 지시 하나로 셉니다(§4 상한 60회).
 - 🔙 1.4.18.696 이하 DVG 는 `error unknown_type` 입니다 — 그 통화에서는 더 묻지 말고, 명세서가 정한 대로(대개 위험한 일은 `transfer`) 움직이십시오.
-- 🔐 `verdict.approval`(DVG 1.4.18.702 이상 · `check` 에 `approval` 을 실었을 때만) — §3-25. 회사가 «본인 확인됨은 통화 밖 승인으로만» 을 켰으면 앱이 `confidence:"verified"` 라고 해도 승인이 없으면 `unverified` 로 보고 `reason:"verified_needs_approval"` 을 붙입니다.
+- 🔐 `verdict.approval`(DVG 1.4.18.707 이상 · `check` 에 `approval` 을 실었을 때만) — §3-25. 회사가 «본인 확인됨은 통화 밖 승인으로만» 을 켰으면 앱이 `confidence:"verified"` 라고 해도 승인이 없으면 `unverified` 로 보고 `reason:"verified_needs_approval"` 을 붙입니다.
 
-### 3-25. 통화 밖 승인 링크(`approve`) — DVG 1.4.18.702 이상
+### 3-25. 통화 밖 승인 링크(`approve`) — DVG 1.4.18.707 이상
 
 노랑 일(예약 변경 · 주문 취소 …)을 하기 전에 **통화 상대의 휴대폰**으로 «이 변경만» 승인하는 링크를 보냅니다. 손님이 링크에서 «승인» 을 누르면 **그 통화의 그 일 하나**가 «본인 확인됨» 이 됩니다.
 통화 안에서 «네» 라고 한 것과 발신번호가 같은 것은 본인 확인이 아닙니다 — 손님 대신 AI 비서가 걸어올 수도 있습니다.
@@ -838,9 +838,9 @@ setup 에 실어 줍니다. 근무 시간은 운영사가 회사마다 정합니
 - 🔴 **승인돼도 빨강(`red`)은 사람입니다** — 승인은 노랑의 «확인하고 진행» 을 «진행» 으로 바꿀 뿐입니다.
 - `text` 는 손님 휴대폰에 그대로 보입니다 — 무엇을 바꾸는지 **한 줄로** 적고, 주민번호 · 카드번호 같은 값은 넣지 마십시오.
 - 링크를 여는 것만으로는 아무것도 정해지지 않습니다(손님이 단추를 눌러야 합니다) · 한 번 정하면 바꿀 수 없습니다.
-- 🔙 1.4.18.701 이하 DVG 는 `error unknown_type` 입니다 — `unavailable` 과 같이 처리하십시오.
+- 🔙 1.4.18.706 이하 DVG 는 `error unknown_type` 입니다 — `unavailable` 과 같이 처리하십시오.
 
-### 3-26. 발신자 종류(`callerKind`) — DVG 1.4.18.702 이상
+### 3-26. 발신자 종류(`callerKind`) — DVG 1.4.18.707 이상
 
 손님 대신 **AI 비서**가 걸어오는 전화가 있습니다. 앱이 그렇게 판단했으면 **어느 지시에나** 실어 알리십시오. 마지막에 보낸 값이 그 통화의 값입니다.
 
@@ -853,7 +853,7 @@ setup 에 실어 줍니다. 근무 시간은 운영사가 회사마다 정합니
 - 🔴 **DVG 는 표시 · 통계에만 씁니다** — 이 값으로 통화를 막거나 넘기지 않습니다. 앱도 AI 비서라는 이유만으로 거절하지 마십시오(합성 음성 · 대신 거는 가족 · 중계 서비스일 수 있습니다). 손님이 «사람과 통화하고 싶다» 고 하면 언제나 `transfer` 하십시오.
 - 응답이 없는 칸입니다(지시는 평소대로 실행됩니다). 구버전 DVG 는 모르는 필드라 무시합니다.
 
-### 3-27. 상담원이 되돌린 통화(`setup.handback`) — DVG 1.4.18.703 이상
+### 3-27. 상담원이 되돌린 통화(`setup.handback`) — DVG 1.4.18.708 이상
 
 앱이 `transfer` 로 사람에게 넘긴 통화를, **상담원이 받은 뒤** 운영사 관제에서 «AI 에게 되돌리기» 할 수 있습니다(운영사가 켰을 때만).
 그러면 같은 통화가 **같은 `callId` 로 다시** 앱에 연결되고, `setup` 에 `handback` 이 실립니다.
